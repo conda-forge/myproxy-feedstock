@@ -2,6 +2,9 @@
 set -euo pipefail
 IFS=$'\n\t'
 
+# The bundled config.sub predates arm64-apple-darwin
+cp "${BUILD_PREFIX}"/share/gnuconfig/config.* build-aux/
+
 ./configure \
     "--prefix=${PREFIX}" \
     --disable-static \
@@ -18,6 +21,6 @@ sed -i "s@/usr/bin/perl@${BUILD_PREFIX}/bin/perl@g" myproxy-test
 sed -i 's@/bin/kill@kill@g' myproxy-test
 
 # The tests assume this current directory is on PATH
-PATH=$PWD:$PATH make check || cat ./test-suite.log
+PATH=$PWD:$PATH make check || { cat ./test-suite.log; exit 1; }
 
 make install

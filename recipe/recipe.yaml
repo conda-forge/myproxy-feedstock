@@ -20,6 +20,7 @@ requirements:
   build:
     - ${{ compiler('c') }}
     - ${{ stdlib("c") }}
+    - gnuconfig
     - make
     - pkgconf
     # Used by "make check"
@@ -30,6 +31,7 @@ requirements:
   host:
     - cyrus-sasl
     - gct
+    # libgssapi_krb5 is dlopen()ed by the SASL GSSAPI plugin
     - krb5
     - openldap
     - openssl
@@ -41,6 +43,15 @@ requirements:
     - ${{ pin_subpackage('myproxy', upper_bound='x') }}
 
 tests:
+  - package_contents:
+      lib:
+        - myproxy
+      include:
+        - myproxy.h
+      bin:
+        - myproxy-init
+      files:
+        - sbin/myproxy-server
   - script:
       - myproxy-change-pass-phrase --help
       - myproxy-destroy --help
