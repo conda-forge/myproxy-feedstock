@@ -9,7 +9,7 @@ IFS=$'\n\t'
     "--with-kerberos5=${PREFIX}" \
     "--with-openldap=${PREFIX}" \
     "--with-voms=${PREFIX}" \
-    LIBS='-ldl' || cat config.log
+    LIBS='-ldl' || { cat config.log; exit 1; }
 
 make "-j${CPU_COUNT}"
 
