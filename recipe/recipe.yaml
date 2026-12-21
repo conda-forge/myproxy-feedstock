@@ -1,28 +1,28 @@
 schema_version: 1
 
 context:
-  name: myproxy
-  version: 6.2.16
+  version: 6.2.21
 
 package:
-  name: ${{ name|lower }}
+  name: myproxy
   version: ${{ version }}
 
 source:
-  url: http://deb.debian.org/debian/pool/main/m/myproxy/myproxy_${{ version }}.orig.tar.gz
-  sha256: 4d07fbc2cd06325635cda54c70b93677d8e66ef06e6b01d2e29aac18e1d687fc
+  url: https://repo.gridcf.org/gct6/sources/myproxy-${{ version }}.tar.gz
+  sha256: 9828af0b2872c6e719516c8d1920a4fc8bb9d28128ef50ead8a744f7f2b9d030
 
 build:
-  number: 2
-  skip: win or osx
+  number: 0
+  skip: win
   script: build.sh
 
 requirements:
   build:
     - ${{ compiler('c') }}
     - ${{ stdlib("c") }}
+    - gnuconfig
     - make
-    - pkg-config
+    - pkgconf
     # Used by "make check"
     - sed
     - perl
@@ -31,15 +31,27 @@ requirements:
   host:
     - cyrus-sasl
     - gct
+    # libgssapi_krb5 is dlopen()ed by the SASL GSSAPI plugin
     - krb5
     - openldap
     - openssl
-    - voms
-  run:
-    # Hasn't been updated in years so pin tightly
-    - ${{ pin_compatible('voms', exact=True) }}
+    # Only libvomsapi is linked. myproxy-init/myproxy-get-delegation --voms
+    # exec voms-proxy-init, which either voms or voms-clients can provide.
+    - libvoms
+  run_exports:
+    # libmyproxy.so.6: the SONAME follows the major version
+    - ${{ pin_subpackage('myproxy', upper_bound='x') }}
 
 tests:
+  - package_contents:
+      lib:
+        - myproxy
+      include:
+        - myproxy.h
+      bin:
+        - myproxy-init
+      files:
+        - sbin/myproxy-server
   - script:
       - myproxy-change-pass-phrase --help
       - myproxy-destroy --help
@@ -61,9 +73,9 @@ about:
     MyProxy combines an online credential repository with an online
     certificate authority to allow users to securely obtain credentials when
     and where needed.
-  homepage: http://grid.ncsa.illinois.edu/myproxy/
-  repository: https://github.com/globus/globus-toolkit/
-  documentation: http://grid.ncsa.illinois.edu/myproxy/doc.html
+  homepage: https://gridcf.org/
+  repository: https://github.com/gridcf/gct
+  documentation: https://gridcf.org/gct-docs/latest/myproxy/index.html
 
 extra:
   recipe-maintainers:
