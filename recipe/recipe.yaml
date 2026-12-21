@@ -13,7 +13,7 @@ source:
 
 build:
   number: 0
-  skip: win or osx
+  skip: win
   script: build.sh
 
 requirements:
