@@ -13,7 +13,7 @@ channel_sources:
 channel_targets:
 - conda-forge main
 gct:
-- 6.2.1705709074
+- 6.2.1794334659
 krb5:
 - '1.22'
 macos_machine:
